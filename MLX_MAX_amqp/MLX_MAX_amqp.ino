@@ -1,12 +1,3 @@
-/* =========================================================
-   ESP32 + MLX90614 + MAX30100 + TFT ILI9341 + XPT2046
-   Versi: MLX_MAX_amqp
-   - Flow 4 stage (Home → MLX → MAX → Result)
-   - Konfigurasi TFT & Touch sama dengan MLX_MAX_xmpp asli
-   - Tombol "Kirim" di Stage 4 untuk kirim
-     data rekaman ke aplikasi mobile via RabbitMQ (AMQP)
-   ========================================================= */
-
 #include <Arduino.h>
 #include <SPI.h>
 #include <Wire.h>
@@ -17,11 +8,11 @@
 const char* WIFI_SSID     = "Brillrick";
 const char* WIFI_PASSWORD = "mekmekmek";
 
-const char* RABBITMQ_HOST         = "172.20.10.6";     // IP server RabbitMQ
-const uint16_t RABBITMQ_HTTP_PORT = 15672;             // Port HTTP API (bukan 5672)
+const char* RABBITMQ_HOST         = "172.20.10.6";    
+const uint16_t RABBITMQ_HTTP_PORT = 15672;            
 const char* RABBITMQ_USER         = "iotuser";
 const char* RABBITMQ_PASS         = "iotpass";
-const char* RABBITMQ_VHOST        = "/";                // default vhost
+const char* RABBITMQ_VHOST        = "/";              
 const char* RABBITMQ_EXCHANGE     = "sensor.exchange";
 const char* RABBITMQ_ROUTING_KEY  = "sensor.mlxmax";
 
@@ -751,8 +742,6 @@ bool amqpPublishSensorPayload(const String &payload) {
     return false;
   }
 
-  // URL contoh:
-  // http://HOST:PORT/api/exchanges/%2F/EXCHANGE/publish
   String url = String("http://") + RABBITMQ_HOST + ":" +
                String(RABBITMQ_HTTP_PORT) +
                "/api/exchanges/%2F/" + RABBITMQ_EXCHANGE + "/publish";
