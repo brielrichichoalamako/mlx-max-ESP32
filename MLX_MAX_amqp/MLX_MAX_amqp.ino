@@ -675,7 +675,6 @@ bool ensureWiFiConnected(uint32_t timeoutMs) {
   return ok;
 }
 
-// ---------- Base64 (dipakai untuk HTTP Basic Auth) ----------
 String base64Encode(const uint8_t* data, size_t len) {
   static const char table[] PROGMEM =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
