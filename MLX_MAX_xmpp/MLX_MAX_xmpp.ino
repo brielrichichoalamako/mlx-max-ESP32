@@ -934,23 +934,18 @@ void setup() {
 void loop() {
   tNow = millis();
 
-  // Update sensor
   updateMlxLive();
   updateMaxLive();
 
-  // update pulse oximeter lib
   if (poxOK) {
     pox.update();
   }
 
-  // Touch + UI
   handleTouch();
 
-  // Rekaman otomatis bila aktif
   handleMLXRecording();
   handleMAXRecording();
 
-  // Debug berkala
   if (DEBUG_SERIAL && (tNow - tPrint >= PrintEveryMs)) {
     tPrint = tNow;
     Serial.printf("[DBG] st=%d MLX(%d) MAX(%d) To=%.1f HR=%.1f SpO2=%.1f\n",
