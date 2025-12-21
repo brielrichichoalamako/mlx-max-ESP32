@@ -8,11 +8,11 @@
 const char* WIFI_SSID     = "Brillrick";
 const char* WIFI_PASSWORD = "mekmekmek";
 
-const char* RABBITMQ_HOST         = "172.20.10.6";     // IP server RabbitMQ
-const uint16_t RABBITMQ_HTTP_PORT = 15672;             // Port HTTP API (bukan 5672)
+const char* RABBITMQ_HOST         = "172.20.10.6";
+const uint16_t RABBITMQ_HTTP_PORT = 15672;
 const char* RABBITMQ_USER         = "iotuser";
 const char* RABBITMQ_PASS         = "iotpass";
-const char* RABBITMQ_VHOST        = "/";                // default vhost
+const char* RABBITMQ_VHOST        = "/";
 const char* RABBITMQ_EXCHANGE     = "sensor.exchange";
 const char* RABBITMQ_ROUTING_KEY  = "sensor.mlxmax";
 
@@ -360,11 +360,9 @@ void drawResult() {
     }
   }
 
-  // Tombol Kirim & Ulang
   drawBtn(btnResultSend,  ILI9341_CYAN,   ILI9341_BLACK, ILI9341_WHITE);
   drawBtn(btnResultReset, ILI9341_ORANGE, ILI9341_BLACK, ILI9341_WHITE);
 
-  // Status pengiriman
   tft.setTextColor(ILI9341_LIGHTGREY, ILI9341_BLACK);
   tft.setTextSize(1);
   tft.fillRect(4, 190, WIDTH - 8, 16, ILI9341_BLACK);
@@ -405,7 +403,6 @@ void updateMaxLive() {
   if (tNow - tSamplePox < PoxEveryMs) return;
   tSamplePox = tNow;
 
-  // pox.update() dipanggil di loop() agar tetap rutin
   liveHR   = pox.getHeartRate();
   liveSpO2 = pox.getSpO2();
 
@@ -867,11 +864,9 @@ void setup() {
 void loop() {
   tNow = millis();
 
-  // Update live sensor
   updateMlxLive();
   updateMaxLive();
 
-  // Rekaman otomatis bila aktif
   handleMLXRecording();
   handleMAXRecording();
 
@@ -879,10 +874,8 @@ void loop() {
     pox.update();
   }
 
-  // Touch
   handleTouch();
 
-  // Debug berkala
   if (DEBUG_SERIAL && (tNow - tPrint >= PrintEveryMs)) {
     tPrint = tNow;
     Serial.printf("[DBG] st=%d MLX(%d) MAX(%d) To=%.1f HR=%.1f SpO2=%.1f\n",
