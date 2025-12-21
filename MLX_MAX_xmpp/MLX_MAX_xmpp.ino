@@ -401,7 +401,6 @@ void updateMaxLive() {
   if (tNow - tSamplePox < PoxEveryMs) return;
   tSamplePox = tNow;
 
-  // pox.update() dipanggil di loop() agar tetap rutin
   liveHR   = pox.getHeartRate();
   liveSpO2 = pox.getSpO2();
 
