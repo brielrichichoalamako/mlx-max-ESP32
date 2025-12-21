@@ -1,12 +1,3 @@
-/* =========================================================
-   ESP32 + MLX90614 + MAX30100 + TFT ILI9341 + XPT2046
-   Versi: MLX_MAX_xmpp
-   - Flow 4 stage (Home → MLX → MAX → Result)
-   - Konfigurasi TFT & Touch sama dengan MLX_MAX asli
-   - Tambahan: tombol "Kirim" di Stage 4 untuk kirim
-     data rekaman ke aplikasi mobile via Openfire (XMPP)
-   ========================================================= */
-
 #include <Arduino.h>
 #include <SPI.h>
 #include <Wire.h>
@@ -16,17 +7,17 @@
 const char* WIFI_SSID     = "Brillrick";
 const char* WIFI_PASSWORD = "mekmekmek";
 
-const char* XMPP_HOST       = "172.20.10.6";          // Host / IP Openfire
+const char* XMPP_HOST       = "172.20.10.6";
 const uint16_t XMPP_PORT    = 5222;
-const char* XMPP_DOMAIN     = "briel-pc.local";       // Domain XMPP (Openfire)
-const char* XMPP_USERNAME   = "esp32";                // Akun XMPP ESP32
+const char* XMPP_DOMAIN     = "briel-pc.local";
+const char* XMPP_USERNAME   = "esp32";
 const char* XMPP_PASSWORD   = "esp32pass";
-const char* XMPP_RESOURCE   = "mlxmax";               // Resource bebas
-const char* XMPP_TARGET_JID = "mobile@briel-pc.local";// JID tujuan (Android)
+const char* XMPP_RESOURCE   = "mlxmax";
+const char* XMPP_TARGET_JID = "mobile@briel-pc.local";
 
 WiFiClient xmppClient;
 
-// ---------- Rotasi / Debug ----------
+// ---------- Rotasi & Debug TFT ----------
 #define TFT_ROTATION    3
 #define TOUCH_ROTATION  ((TFT_ROTATION + 2) & 0x03)
 
@@ -54,7 +45,7 @@ Adafruit_ILI9341 tft(TFT_CS, TFT_DC, TFT_RST);
 #define TOUCH_CS  15
 
 #if USE_TOUCH
-XPT2046_Touchscreen ts(TOUCH_CS);   // sama seperti MLX_MAX asli (tanpa IRQ)
+XPT2046_Touchscreen ts(TOUCH_CS);
 #endif
 
 int16_t TS_MIN_X = 200,  TS_MAX_X = 3900;
@@ -106,21 +97,17 @@ struct MaxRow {
 
 MlxRow g_mlx[NREC];
 MaxRow g_max[NREC];
-
 uint8_t mlxCount = 0;
 uint8_t maxCount = 0;
 
 bool mlxRecording = false;
 bool maxRecording = false;
 
-// Label dinamis tombol rekam
 char labRekamMLX[24] = "Rekam (0/15)";
 char labRekamMAX[24] = "Rekam (0/15)";
 
-// Status pengiriman di Stage Result
 char lastSendStatus[80] = "Belum mengirim data.";
 
-// ---------- Buttons ----------
 struct Btn {
   int16_t x, y, w, h;
   const char* label;
@@ -362,7 +349,7 @@ void drawResult() {
 
   for (uint8_t i = 0; i < NREC; i++) {
     int16_t y = 62 + i * 10;
-    if (y > 182) break; // jangan tabrak tombol bawah
+    if (y > 182) break;
 
     tft.setCursor(4, y);
     if (i < mlxCount && g_mlx[i].valid) {
@@ -586,7 +573,7 @@ void handleTouch() {
   }
 }
 
-// ---------- I2C scan (opsional) ----------
+// ---------- I2C scan (opsional kalau dibutuh) ----------
 void i2cScan() {
   Serial.println("[I2C] Scanning...");
   uint8_t count = 0;
@@ -682,7 +669,7 @@ bool ensureWiFiConnected(uint32_t timeoutMs) {
   return ok;
 }
 
-// ---------- Base64 (SASL PLAIN) ----------
+// ---------- Base64 ----------
 String base64Encode(const uint8_t* data, size_t len) {
   static const char table[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
   String out;

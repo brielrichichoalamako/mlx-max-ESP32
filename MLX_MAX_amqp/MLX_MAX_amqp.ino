@@ -4,19 +4,19 @@
 #include <WiFi.h>
 #include <HTTPClient.h>
 
-// ---------- WiFi & AMQP (RabbitMQ) config ----------
+// ---------- WiFi & AMQP config ----------
 const char* WIFI_SSID     = "Brillrick";
 const char* WIFI_PASSWORD = "mekmekmek";
 
-const char* RABBITMQ_HOST         = "172.20.10.6";    
-const uint16_t RABBITMQ_HTTP_PORT = 15672;            
+const char* RABBITMQ_HOST         = "172.20.10.6";     // IP server RabbitMQ
+const uint16_t RABBITMQ_HTTP_PORT = 15672;             // Port HTTP API (bukan 5672)
 const char* RABBITMQ_USER         = "iotuser";
 const char* RABBITMQ_PASS         = "iotpass";
-const char* RABBITMQ_VHOST        = "/";              
+const char* RABBITMQ_VHOST        = "/";                // default vhost
 const char* RABBITMQ_EXCHANGE     = "sensor.exchange";
 const char* RABBITMQ_ROUTING_KEY  = "sensor.mlxmax";
 
-// ---------- Rotasi / Debug ----------
+// ---------- Rotasi & Debug TFT ----------
 #define TFT_ROTATION    3
 #define TOUCH_ROTATION  ((TFT_ROTATION + 2) & 0x03)
 
@@ -27,7 +27,7 @@ const char* RABBITMQ_ROUTING_KEY  = "sensor.mlxmax";
 static const int16_t WIDTH  = 320;
 static const int16_t HEIGHT = 240;
 
-// ---------- Display ----------
+// ---------- Display Config ----------
 #include <Adafruit_GFX.h>
 #include <Adafruit_ILI9341.h>
 #define TFT_CS   5
@@ -100,11 +100,9 @@ MaxRow g_max[NREC];
 uint8_t mlxCount = 0;
 uint8_t maxCount = 0;
 
-// ---------- Rekam state ----------
 bool mlxRecording = false;
 bool maxRecording = false;
 
-// ---------- Tombol ----------
 struct Btn {
   int16_t x, y, w, h;
   const char* label;
@@ -122,7 +120,6 @@ Btn btnNextFromMAX   = { 170, 160, 130, 30, "Lanjut", false };
 Btn btnResultSend    = {  20, 200, 130, 30, "Kirim", true };
 Btn btnResultReset   = { 170, 200, 130, 30, "Ulang", true };
 
-// ---------- Status kirim ----------
 char lastSendStatus[64] = "Belum mengirim data.";
 
 // ---------- Timer global ----------
@@ -346,7 +343,7 @@ void drawResult() {
 
   for (uint8_t i = 0; i < NREC; i++) {
     int16_t y = 62 + i * 10;
-    if (y > 182) break; // jangan tabrak tombol bawah
+    if (y > 182) break;
 
     tft.setCursor(4, y);
     if (i < mlxCount && g_mlx[i].valid) {
@@ -376,7 +373,7 @@ void drawResult() {
 }
 
 
-// ---------- Stage switch ----------
+// ---------- Stage handler ----------
 void gotoStage(Stage s) {
   stage = s;
   switch (stage) {
@@ -579,7 +576,7 @@ void handleTouch() {
   }
 }
 
-// ---------- I2C scan (opsional) ----------
+// ---------- I2C scan (opsional kalau dibutuh) ----------
 void i2cScan() {
   if (!DEBUG_SERIAL) return;
 
@@ -594,7 +591,7 @@ void i2cScan() {
   }
 }
 
-// ---------- Status kirim ----------
+// ---------- Status kirim di layar----------
 void updateSendStatus(const char* msg) {
   snprintf(lastSendStatus, sizeof(lastSendStatus), "%s", msg);
   if (stage == STAGE_RESULT) {
@@ -675,6 +672,7 @@ bool ensureWiFiConnected(uint32_t timeoutMs) {
   return ok;
 }
 
+// ---------- Base64 ----------
 String base64Encode(const uint8_t* data, size_t len) {
   static const char table[] PROGMEM =
     "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
@@ -753,7 +751,7 @@ bool amqpPublishSensorPayload(const String &payload) {
   HTTPClient http;
   http.begin(url);
 
-  // Authorization: Basic base64(user:pass)
+  // Authorization Basic base64
   String userpass = String(RABBITMQ_USER) + ":" + RABBITMQ_PASS;
   String auth = "Basic " + base64Encode(userpass);
   http.addHeader("Authorization", auth);
