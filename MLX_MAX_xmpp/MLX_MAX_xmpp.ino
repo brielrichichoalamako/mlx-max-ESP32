@@ -897,21 +897,16 @@ void setup() {
 
 #if USE_TOUCH
   ts.begin();
-  // kalau di kode asli kamu pakai ts.setRotation(), bisa diaktifkan di sini:
-  // ts.setRotation(TOUCH_ROTATION);
 #endif
 
-  // I2C MLX & MAX (sesuai MLX_MAX asli)
   Wire.begin(21, 22);
 
-  // Inisialisasi MLX
   mlxOK = mlx.begin();
   if (DEBUG_SERIAL) {
     Serial.print("[MLX] init: ");
     Serial.println(mlxOK ? "OK" : "FAIL");
   }
 
-  // Inisialisasi MAX30100
   if (pox.begin()) {
     poxOK = true;
     pox.setIRLedCurrent(MAX30100_LED_CURR_7_6MA);
